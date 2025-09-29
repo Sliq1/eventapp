@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TickTask</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="manifest" href="manifest.json">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-color: #4a90e2;
+            --background-color: #f0f2f5;
+            --container-bg: #ffffff;
+            --text-color: #333;
+            --subtle-text: #888;
+            --border-color: #e0e0e0;
+            --danger-color: #e94f37;
+            --warning-color: #f5a623;
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: var(--background-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            color: var(--text-color);
+        }
+
+        .profile-section {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .container {
+            width: 450px;
+            background: var(--container-bg);
+            padding: 30px;
+            border-radius: 16px;
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.05);
+        }
+
+        .profile-photo-container {
+            position: relative;
+            cursor: pointer;
+        }
+
+        .profile-photo {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 3px solid var(--border-color);
+            transition: transform 0.2s ease;
+        }
+
+        .profile-photo-container:hover .profile-photo {
+            transform: scale(1.1);
+        }
+
+        .user-name {
+            margin: 0 15px;
+            color: var(--text-color);
+        }
+
+        .user-name h3 {
+            margin: 0;
+            font-weight: 500;
+        }
+
+        .edit-name-btn {
+            background: #f0f2f5;
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 5px 10px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.2s ease;
+        }
+
+        .edit-name-btn:hover {
+            background-color: #e8e8e8;
+        }
+
+        .app-title {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            color: var(--primary-color);
+            /* Set color for SVG and text */
+        }
+
+        h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: inherit;
+            /* Inherit color from .app-title */
+            font-weight: 600;
+        }
+
+        .task-input {
+            display: flex;
+            margin-bottom: 20px;
+        }
+
+        .task-input input {
+            flex: 1;
+            padding: 10px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            outline: none;
+            font-size: 16px;
+            transition: box-shadow 0.2s ease;
+            margin-right: 10px;
+        }
+
+        #taskDueDate {
+            padding: 8px;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            font-family: 'Poppins', sans-serif;
+        }
+
+        .task-input input:focus {
+            box-shadow: 0 0 0 3px rgba(74, 144, 226, 0.3);
+            border-color: var(--primary-color);
+        }
+
+        .task-input button {
+            padding: 10px 15px;
+            border: none;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 500;
+            transition: background-color 0.2s ease;
+        }
+
+        .task-input button:hover {
+            background: #3a7dce;
+        }
+
+        ul {
+            list-style: none;
+            padding: 0;
+        }
+
+        li {
+            background: #f9f9f9;
+            margin-bottom: 10px;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s ease;
+        }
+
+        li:hover {
+            background-color: #f0f2f5;
+        }
+
+        li:hover .actions {
+            opacity: 1;
+        }
+
+        li span {
+            flex-grow: 1;
+            margin: 0 10px;
+        }
+
+        .task-meta {
+            font-size: 0.8em;
+            color: var(--subtle-text);
+        }
+
+        .overdue .task-meta {
+            color: var(--danger-color);
+            font-weight: 600;
+        }
+
+        .actions button {
+            border: none;
+            background: none;
+            cursor: pointer;
+            margin-left: 5px;
+            font-size: 18px;
+            color: var(--subtle-text);
+            transition: color 0.2s ease;
+        }
+
+        .actions {
+            opacity: 0;
+            transition: opacity 0.2s ease;
+        }
+
+        .actions button:hover {
+            color: var(--primary-color);
+        }
+
+        .actions button.delete {
+            color: var(--subtle-text);
+        }
+
+        .actions button.delete:hover {
+            color: var(--danger-color);
+        }
+
+        .completed span {
+            text-decoration: line-through;
+            color: #888;
+        }
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="profile-section">
+            <div class="profile-photo-container" id="profilePhotoContainer">
+                <img src="https://i.ibb.co/7z3BAWw/default-avatar.png" alt="Profile Photo" id="profilePhoto"
+                    class="profile-photo">
+                <input type="file" id="photoUpload" accept="image/*" style="display: none;">
+            </div>
+            <div id="userNameContainer" class="user-name">
+                <h3 id="userName">Your Name</h3>
+            </div>
+            <button id="editNameBtn" class="edit-name-btn">Edit Profile</button>
+        </div>
+        <div class="app-title">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M8.5 13.5L11 16L19.5 7.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"
+                    stroke-linejoin="round" />
+                <path d="M4.5 16.5H6.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+                <path d="M4.5 9.5H11.5" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" />
+            </svg>
+            <h2>TickTask</h2>
+        </div>
+        <div class="task-input">
+            <input type="text" id="taskInput" placeholder="Enter a new task...">
+            <input type="date" id="taskDueDate">
+            <button onclick="addTask()">Add Task</button>
+        </div>
+        <ul id="taskList"></ul>
+    </div>
+
+    <script>
+        const taskInput = document.getElementById('taskInput');
+        const taskList = document.getElementById('taskList');
+        const taskDueDateInput = document.getElementById('taskDueDate');
+        const profilePhoto = document.getElementById('profilePhoto');
+        const photoUpload = document.getElementById('photoUpload');
+        const profilePhotoContainer = document.getElementById('profilePhotoContainer');
+        const userNameContainer = document.getElementById('userNameContainer');
+        const editNameBtn = document.getElementById('editNameBtn');
+
+        // Load tasks from localStorage
+        document.addEventListener('DOMContentLoaded', () => {
+            loadTasks();
+            loadProfile();
+            setupNotifications();
+        });
+        function loadTasks() {
+            const tasks = getTasksFromStorage();
+            tasks.forEach(task => addTaskToDOM(task));
+        }
+
+        function addTask() {
+            const taskText = taskInput.value.trim();
+            const dueDate = taskDueDateInput.value;
+            if (taskText === '') return;
+
+            const task = {
+                id: Date.now(),
+                text: taskText,
+                completed: false,
+                dueDate: dueDate || null
+            };
+
+            addTaskToDOM(task);
+            saveTask(task);
+
+            taskInput.value = '';
+        }
+
+        function addTaskToDOM(task) {
+            const li = document.createElement('li');
+            li.setAttribute('data-id', task.id);
+
+            let dueDateHTML = '';
+            if (task.dueDate) {
+                const today = new Date();
+                const dueDate = new Date(task.dueDate);
+                // Set time to 0 to compare dates only
+                today.setHours(0, 0, 0, 0);
+
+                let formattedDate = dueDate.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+                if (dueDate < today && !task.completed) {
+                    li.classList.add('overdue');
+                    dueDateHTML = `<div class="task-meta">Overdue: ${formattedDate}</div>`;
+                } else {
+                    dueDateHTML = `<div class="task-meta">Due: ${formattedDate}</div>`;
+                }
+            }
+
+            if (task.completed) {
+                li.classList.add('completed');
+            }
+
+            li.innerHTML = `
+        <div style="display: flex; align-items: center;">
+            <input type="checkbox" onchange="toggleTaskStatus(this)" ${task.completed ? 'checked' : ''}>
+            <div>
+                <span>${task.text}</span>
+                ${dueDateHTML}
+            </div>
+        </div>
+        <div class="actions" style="display: flex; align-items: center;">
+          <button onclick="editTask(this)">✏️</button>
+          <button class="delete" onclick="deleteTask(this)">🗑️</button>
+        </div>
+      `;
+            taskList.appendChild(li);
+        }
+
+        function getTasksFromStorage() {
+            return JSON.parse(localStorage.getItem('tasks')) || [];
+        }
+
+        function saveTask(task) {
+            const tasks = getTasksFromStorage();
+            tasks.push(task);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function editTask(button) {
+            const li = button.closest('li');
+            const taskId = li.getAttribute('data-id');
+            const span = li.querySelector('span');
+            const oldText = span.textContent;
+            const newText = prompt('Edit task:', oldText);
+
+            if (newText && newText.trim() !== '') {
+                span.textContent = newText.trim();
+                updateTaskInStorage(taskId, { text: newText.trim() });
+            }
+        }
+
+        function deleteTask(button) {
+            const li = button.closest('li');
+            const taskId = li.getAttribute('data-id');
+            removeTaskFromStorage(taskId);
+            li.remove();
+        }
+
+        function toggleTaskStatus(checkbox) {
+            const li = checkbox.closest('li');
+            const taskId = li.getAttribute('data-id');
+            li.classList.toggle('completed');
+            li.classList.remove('overdue'); // Remove overdue style when completed
+            updateTaskInStorage(taskId, { completed: checkbox.checked });
+        }
+
+        function updateTaskInStorage(taskId, updates) {
+            let tasks = getTasksFromStorage();
+            tasks = tasks.map(task => (task.id == taskId) ? { ...task, ...updates } : task);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        function removeTaskFromStorage(taskId) {
+            let tasks = getTasksFromStorage();
+            tasks = tasks.filter(task => task.id != taskId);
+            localStorage.setItem('tasks', JSON.stringify(tasks));
+        }
+
+        // --- Profile Functions ---
+
+        function loadProfile() {
+            const userName = localStorage.getItem('userName') || 'Your Name';
+            const userPhoto = localStorage.getItem('userPhoto');
+
+            userNameContainer.innerHTML = `<h3 id="userName">${userName}</h3>`;
+            if (userPhoto) {
+                profilePhoto.src = userPhoto;
+            }
+            setupProfilePhotoUpload();
+            editNameBtn.addEventListener('click', editUserName);
+        }
+
+        function saveProfileData(name, photo) {
+            if (name) localStorage.setItem('userName', name);
+            if (photo) localStorage.setItem('userPhoto', photo);
+        }
+
+        function editUserName() {
+            const userNameElement = document.getElementById('userName');
+            const currentName = userNameElement.textContent;
+
+            userNameContainer.innerHTML = `
+                <input type="text" id="userNameInput" value="${currentName}" style="font-size: 1em; font-family: 'Poppins', sans-serif; padding: 5px; border: 1px solid var(--border-color); border-radius: 6px; width: 150px;">
+            `;
+            editNameBtn.textContent = 'Save';
+            editNameBtn.onclick = saveUserName;
+        }
+
+        function saveUserName() {
+            const userNameInput = document.getElementById('userNameInput');
+            const newName = userNameInput.value.trim();
+
+            if (newName === '') return;
+
+            saveProfileData(newName, null);
+            userNameContainer.innerHTML = `<h3 id="userName">${newName}</h3>`;
+            editNameBtn.textContent = 'Edit Profile';
+            editNameBtn.onclick = editUserName;
+        }
+
+        function setupProfilePhotoUpload() {
+            profilePhotoContainer.addEventListener('click', () => photoUpload.click());
+            photoUpload.addEventListener('change', (event) => {
+                const file = event.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (e) => {
+                    profilePhoto.src = e.target.result;
+                    saveProfileData(null, e.target.result);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+
+        // --- Notification Functions ---
+
+        function setupNotifications() {
+            if ('Notification' in window) {
+                if (Notification.permission !== 'granted' && Notification.permission !== 'denied') {
+                    Notification.requestPermission().then(permission => {
+                        if (permission === 'granted') {
+                            setInterval(checkOverdueTasks, 60000); // Check every minute
+                        }
+                    });
+                } else if (Notification.permission === 'granted') {
+                    setInterval(checkOverdueTasks, 60000); // Check every minute
+                }
+            }
+        }
+
+        function checkOverdueTasks() {
+            const tasks = getTasksFromStorage();
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+
+            tasks.forEach(task => {
+                if (!task.completed && task.dueDate) {
+                    const dueDate = new Date(task.dueDate);
+                    if (dueDate < today) {
+                        new Notification('Task Overdue!', { body: `Your task "${task.text}" is overdue.`, icon: './favicon.ico' });
+                    }
+                }
+            });
+        }
+
+        // --- PWA Service Worker Registration ---
+
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                navigator.serviceWorker.register('./sw.js').then(registration => {
+                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
+                }, err => {
+                    console.log('ServiceWorker registration failed: ', err);
+                });
+            });
+        }
+
+    </script>
+</body>
+
+</html>

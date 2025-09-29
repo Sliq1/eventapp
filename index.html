@@ -7,7 +7,6 @@
     <title>TickTask</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="manifest" href="manifest.json">
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
@@ -467,18 +466,6 @@
                         new Notification('Task Overdue!', { body: `Your task "${task.text}" is overdue.`, icon: './favicon.ico' });
                     }
                 }
-            });
-        }
-
-        // --- PWA Service Worker Registration ---
-
-        if ('serviceWorker' in navigator) {
-            window.addEventListener('load', () => {
-                navigator.serviceWorker.register('./sw.js').then(registration => {
-                    console.log('ServiceWorker registration successful with scope: ', registration.scope);
-                }, err => {
-                    console.log('ServiceWorker registration failed: ', err);
-                });
             });
         }
 
